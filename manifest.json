@@ -1,0 +1,75 @@
+{
+
+
+"id": "./index.html",
+
+
+"name": "Boneco Lento",
+
+
+"short_name": "Boneco Lento",
+
+
+"start_url": "./index.html",
+
+
+"scope": "./",
+
+
+"display": "standalone",
+
+
+"orientation": "portrait",
+
+
+"background_color": "#040914",
+
+
+"theme_color": "#00C2FF",
+
+
+"icons": [
+
+
+{
+
+
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23040914'/%3E%3Crect x='14' y='14' width='164' height='164' rx='28' fill='none' stroke='%2300C2FF' stroke-width='6'/%3E%3Ctext x='96' y='115' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-style='italic' font-size='64' fill='%2300C2FF'%3EBL%3C/text%3E%3C/svg%3E",
+
+
+"sizes": "192x192",
+
+
+"type": "image/svg+xml",
+
+
+"purpose": "any"
+
+
+},
+
+
+{
+
+
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23040914'/%3E%3Crect x='38' y='38' width='436' height='436' rx='74' fill='none' stroke='%2300C2FF' stroke-width='16'/%3E%3Ctext x='256' y='306' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-style='italic' font-size='170' fill='%2300C2FF'%3EBL%3C/text%3E%3C/svg%3E",
+
+
+"sizes": "512x512",
+
+
+"type": "image/svg+xml",
+
+
+"purpose": "any maskable"
+
+
+}
+
+
+]
+
+
+}
+
+
