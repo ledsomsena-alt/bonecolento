@@ -1,0 +1,301 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#040914">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Boneco Lento">
+    <link id="pwa-manifest" rel="manifest" href="./manifest-bonecolento.json">
+    <title>Boneco Lento — Zangão Trick Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        bl: { bg: '#040914', card: '#091322', border: '#132640', orange: '#00C2FF', amber: '#38BDF8', muted: '#6B82A3' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #040914;
+            background-image:
+                radial-gradient(ellipse 85% 28% at 50% 0%, rgba(0, 194, 255, 0.24), transparent 70%),
+                radial-gradient(circle at 50% 85%, rgba(0, 119, 255, 0.14), transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .bl-banner-glow { box-shadow: 0 0 24px rgba(0, 194, 255, 0.45), inset 0 0 14px rgba(56, 189, 248, 0.18); }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-bl-orange selection:text-black pb-12">
+
+    <div class="max-w-md mx-auto px-4 pt-5 space-y-5">
+        <header class="flex flex-col items-center text-center space-y-2">
+            <div class="flex items-center gap-2 self-end">
+                <button id="btn-install-bl" onclick="instalarBonecoLento()" class="px-3 py-1 rounded-xl bg-[#091527] border border-bl-orange/40 text-[10px] font-bold text-bl-amber">
+                    ↓ Instalar App
+                </button>
+            </div>
+            <div class="px-3 py-0.5 rounded-full border border-bl-orange/60 bg-black/70">
+                <span class="text-2xl font-black italic tracking-tight text-white">BONECO <span class="text-bl-orange">LENTO</span></span>
+            </div>
+            <p class="text-[10px] font-bold tracking-[0.22em] text-bl-muted uppercase">INIMIGOS MAIS LENTOS • MAIS FÁCIL SUBIR CAPA</p>
+            <p class="text-[10px] font-extrabold tracking-[0.26em] text-bl-amber uppercase">CRIADOR ZANGÃO SENSI</p>
+        </header>
+
+        <div class="bg-[#07101E] border border-bl-border rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+            <button id="btn-tab-lento" onclick="switchMode('lento')" class="py-3 rounded-xl text-xs font-black tracking-wider uppercase bg-gradient-to-r from-[#00C2FF] to-[#0077FF] text-slate-950">BONECO LENTO</button>
+            <button id="btn-tab-pro" onclick="switchMode('pro')" class="py-3 rounded-xl text-xs font-black tracking-wider uppercase text-bl-muted">ZANGÃO TRICK PRO</button>
+        </div>
+
+        <div class="flex items-center justify-between px-1">
+            <span id="account-status" class="text-[11px] text-bl-muted">Conta não vinculada</span>
+            <button onclick="vincularConta()" class="px-3.5 py-1.5 rounded-xl bg-[#091527] border border-bl-orange/40 text-[11px] font-bold text-bl-amber">Vincular conta</button>
+        </div>
+
+        <section id="mode-lento" class="space-y-4 fade-up">
+            <div class="bg-bl-card border border-bl-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-bold tracking-[0.22em] text-bl-muted uppercase">M O D O</span>
+                    <span id="badge-status" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-black/50 border border-white/10 text-slate-300 uppercase">
+                        <span id="badge-dot" class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                        <span id="badge-text">DESATIVADO</span>
+                    </span>
+                </div>
+                <div id="swipe-track" class="w-full h-16 rounded-xl bg-[#050C17] border border-white/10 p-1.5 relative flex items-center select-none touch-none overflow-hidden">
+                    <span id="swipe-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold tracking-[0.35em] text-bl-muted pointer-events-none">OFF</span>
+                    <div id="swipe-knob" class="w-[52px] h-[52px] rounded-lg bg-[#0C1D33] border border-bl-orange/35 flex items-center justify-center text-bl-orange cursor-grab relative z-10 transition-transform duration-200">
+                        <i data-lucide="power" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-center text-bl-muted">Toque ou arraste para ativar (sem aviso)</p>
+            </div>
+
+            <div id="lento-banner" class="rounded-2xl border-2 border-bl-orange bg-gradient-to-r from-[#071A30] via-[#061324] to-[#071A30] px-4 py-3.5 flex items-center gap-3.5 bl-banner-glow">
+                <div class="w-12 h-12 rounded-xl bg-bl-orange/15 border border-bl-orange/50 flex items-center justify-center text-bl-orange shrink-0"><i data-lucide="person-standing" class="w-7 h-7"></i></div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-sm font-black italic text-white uppercase">BONECO LENTO</span>
+                        <span id="banner-pill" class="text-[10px] font-black px-2 py-0.5 rounded bg-bl-orange text-slate-950 uppercase">PRONTO</span>
+                    </div>
+                    <p class="text-[11px] text-sky-100/80 mt-0.5">Redução de velocidade dos inimigos para facilitar a mira e subir capa.</p>
+                </div>
+                <div id="banner-check" class="w-7 h-7 rounded-full border-2 border-bl-orange/40 text-bl-orange/40 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-4 h-4 stroke-[3]"></i></div>
+            </div>
+
+            <div class="rounded-2xl border-2 border-bl-orange/80 bg-[#061324] px-4 py-3 text-center">
+                <p class="text-xs font-black tracking-wider text-bl-amber uppercase">⚠ PARA DESATIVAR 100%</p>
+                <p class="text-[11px] text-sky-100/80 mt-0.5">Feche o jogo por completo e abra novamente após alterar o modo.</p>
+            </div>
+        </section>
+
+        <section id="mode-pro" class="hidden space-y-4 fade-up">
+            <div class="bg-bl-card border border-bl-orange/50 rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div><p class="text-[10px] font-bold tracking-widest text-bl-amber uppercase">ACESSO LIBERADO</p><h2 class="text-lg font-black text-white">Zangão Trick Pro</h2></div>
+                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 text-[10px] font-black uppercase">LIBERADO</span>
+                </div>
+                <div class="space-y-2.5">
+                    <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 flex items-center justify-between"><span class="text-xs font-bold text-white">Controle de Mira Trick</span><button onclick="togglePro('mira')" id="pro-mira" class="w-11 h-6 rounded-full bg-white/15 p-0.5"><span class="knob block w-5 h-5 rounded-full bg-white transition-transform"></span></button></div>
+                    <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 flex items-center justify-between"><span class="text-xs font-bold text-white">Reduzir Recuo Pro</span><button onclick="togglePro('recuo')" id="pro-recuo" class="w-11 h-6 rounded-full bg-white/15 p-0.5"><span class="knob block w-5 h-5 rounded-full bg-white transition-transform"></span></button></div>
+                    <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 flex items-center justify-between"><span class="text-xs font-bold text-white">Resposta ao Toque Ultra</span><button onclick="togglePro('touch')" id="pro-touch" class="w-11 h-6 rounded-full bg-white/15 p-0.5"><span class="knob block w-5 h-5 rounded-full bg-white transition-transform"></span></button></div>
+                    <div class="bg-black/35 border border-white/10 rounded-xl p-3.5 flex items-center justify-between"><span class="text-xs font-bold text-white">Precisão Avançada</span><button onclick="togglePro('precisao')" id="pro-precisao" class="w-11 h-6 rounded-full bg-white/15 p-0.5"><span class="knob block w-5 h-5 rounded-full bg-white transition-transform"></span></button></div>
+                </div>
+                <button onclick="abrirModal('Zangão Trick Pro ativado', 'A função está pronta.')" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#0077FF] text-slate-950 text-xs font-black uppercase">APLICAR ZANGÃO TRICK PRO</button>
+            </div>
+        </section>
+    </div>
+
+    <div id="bl-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="w-full max-w-[300px] bg-[#091322] border border-bl-orange/30 rounded-[24px] p-6 text-center space-y-4">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-b from-[#38BDF8] to-[#0077FF] flex items-center justify-center mx-auto"><i data-lucide="check" class="w-7 h-7 text-[#04101C] stroke-[3]"></i></div>
+            <div class="space-y-1"><p class="text-[10px] font-bold tracking-[0.2em] text-bl-orange uppercase">FUNÇÃO ATIVADA</p><h3 id="modal-title" class="text-[17px] font-black text-white">Boneco Lento ativado</h3><p id="modal-desc" class="text-xs text-bl-muted">A função está pronta.</p></div>
+            <button onclick="fecharModal()" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#00C2FF] to-[#0077FF] text-[#04101C] text-xs font-black">OK</button>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        const state = { lentoAtivo: false, vinculada: false, pro: { mira: false, recuo: false, touch: false, precisao: false } };
+
+        function gerarIconePng(tamanho) {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = tamanho;
+                canvas.height = tamanho;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#040914';
+                ctx.fillRect(0, 0, tamanho, tamanho);
+                ctx.strokeStyle = '#00C2FF';
+                ctx.lineWidth = Math.max(6, Math.round(tamanho * 0.04));
+                ctx.strokeRect(tamanho * 0.08, tamanho * 0.08, tamanho * 0.84, tamanho * 0.84);
+                ctx.fillStyle = '#00C2FF';
+                ctx.font = `900 italic ${Math.round(tamanho * 0.34)}px Inter, Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('BL', tamanho / 2, tamanho * 0.54);
+                return canvas.toDataURL('image/png');
+            } catch (_) {
+                return '';
+            }
+        }
+
+        (function configurarPwaAutomatico() {
+            try {
+                const icon192 = gerarIconePng(192);
+                const icon512 = gerarIconePng(512);
+                if (!icon192 || !icon512) return;
+
+                const appleLink = document.createElement('link');
+                appleLink.rel = 'apple-touch-icon';
+                appleLink.href = icon192;
+                document.head.appendChild(appleLink);
+
+                const manifest = {
+                    id: './',
+                    name: 'Boneco Lento',
+                    short_name: 'Boneco Lento',
+                    start_url: './',
+                    scope: './',
+                    display: 'standalone',
+                    background_color: '#040914',
+                    theme_color: '#00C2FF',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwa-manifest');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (_) {}
+        })();
+
+        function switchMode(mode) {
+            const isLento = mode === 'lento';
+            document.getElementById('mode-lento').classList.toggle('hidden', !isLento);
+            document.getElementById('mode-pro').classList.toggle('hidden', isLento);
+            document.getElementById('btn-tab-lento').className = isLento ? 'py-3 rounded-xl text-xs font-black tracking-wider uppercase bg-gradient-to-r from-[#00C2FF] to-[#0077FF] text-slate-950' : 'py-3 rounded-xl text-xs font-black tracking-wider uppercase text-bl-muted';
+            document.getElementById('btn-tab-pro').className = !isLento ? 'py-3 rounded-xl text-xs font-black tracking-wider uppercase bg-gradient-to-r from-[#00C2FF] to-[#0077FF] text-slate-950' : 'py-3 rounded-xl text-xs font-black tracking-wider uppercase text-bl-muted';
+            setTimeout(renderSwipe, 30);
+        }
+
+        function vincularConta() { state.vinculada = !state.vinculada; document.getElementById('account-status').textContent = state.vinculada ? 'Conta vinculada • VIP ativo' : 'Conta não vinculada'; }
+        function getMaxTravel() { const t = document.getElementById('swipe-track'), k = document.getElementById('swipe-knob'); return t && k ? Math.max(0, t.clientWidth - k.clientWidth - 12) : 0; }
+
+        function renderSwipe() {
+            const knob = document.getElementById('swipe-knob'), label = document.getElementById('swipe-label'), dot = document.getElementById('badge-dot'), text = document.getElementById('badge-text'), pill = document.getElementById('banner-pill'), check = document.getElementById('banner-check');
+            knob.style.transition = 'transform 0.22s ease';
+            if (state.lentoAtivo) {
+                knob.style.transform = `translateX(${getMaxTravel()}px)`; label.textContent = 'ON'; label.className = 'absolute inset-0 flex items-center justify-center text-xs font-black tracking-[0.35em] text-bl-orange pointer-events-none';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400'; text.textContent = 'ATIVADO'; pill.textContent = 'ATIVADO'; check.className = 'w-7 h-7 rounded-full bg-bl-orange text-black flex items-center justify-center shrink-0';
+            } else {
+                knob.style.transform = 'translateX(0px)'; label.textContent = 'OFF'; label.className = 'absolute inset-0 flex items-center justify-center text-xs font-bold tracking-[0.35em] text-bl-muted pointer-events-none';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500'; text.textContent = 'DESATIVADO'; pill.textContent = 'PRONTO'; check.className = 'w-7 h-7 rounded-full border-2 border-bl-orange/40 text-bl-orange/40 flex items-center justify-center shrink-0';
+            }
+        }
+
+        function setLento(val) { state.lentoAtivo = val; renderSwipe(); }
+
+        function setupSwipe() {
+            const track = document.getElementById('swipe-track'), knob = document.getElementById('swipe-knob');
+            let dragging = false, moved = false, startX = 0, startOffset = 0, currentOffset = 0;
+            const cx = (e) => (e.touches && e.touches.length ? e.touches[0].clientX : e.clientX);
+            const onStart = (e) => { dragging = true; moved = false; startX = cx(e); startOffset = state.lentoAtivo ? getMaxTravel() : 0; currentOffset = startOffset; knob.style.transition = 'none'; };
+            const onMove = (e) => { if (!dragging) return; const d = cx(e) - startX; if (Math.abs(d) > 6) moved = true; currentOffset = Math.max(0, Math.min(getMaxTravel(), startOffset + d)); knob.style.transform = `translateX(${currentOffset}px)`; };
+            const onEnd = () => { if (!dragging) return; dragging = false; setLento(moved ? currentOffset > getMaxTravel() / 2 : !state.lentoAtivo); };
+            knob.addEventListener('mousedown', onStart); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onEnd);
+            knob.addEventListener('touchstart', onStart, { passive: true }); window.addEventListener('touchmove', onMove, { passive: true }); window.addEventListener('touchend', onEnd);
+            track.addEventListener('click', (e) => { if (e.target === track || e.target === document.getElementById('swipe-label')) setLento(!state.lentoAtivo); });
+        }
+
+        function togglePro(key) {
+            state.pro[key] = !state.pro[key];
+            const btn = document.getElementById(`pro-${key}`), knob = btn.querySelector('.knob');
+            btn.className = state.pro[key] ? 'w-11 h-6 rounded-full bg-bl-orange p-0.5' : 'w-11 h-6 rounded-full bg-white/15 p-0.5';
+            knob.className = state.pro[key] ? 'knob block w-5 h-5 rounded-full bg-white translate-x-5 transition-transform' : 'knob block w-5 h-5 rounded-full bg-white transition-transform';
+        }
+
+        function abrirModal(t, d) { document.getElementById('modal-title').textContent = t; document.getElementById('modal-desc').textContent = d; document.getElementById('bl-modal').classList.remove('hidden'); }
+        function fecharModal() { document.getElementById('bl-modal').classList.add('hidden'); }
+
+        let blDeferredPrompt = null;
+        const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        function syncInstallButton() {
+            const btn = document.getElementById('btn-install-bl');
+            if (!btn) return;
+            if (isStandalone()) {
+                btn.textContent = '✓ Instalado';
+                btn.classList.add('opacity-75');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            blDeferredPrompt = e;
+            syncInstallButton();
+        });
+        window.addEventListener('appinstalled', () => {
+            blDeferredPrompt = null;
+            syncInstallButton();
+            abrirModal('App instalado', 'Boneco Lento foi adicionado à sua tela inicial.');
+        });
+
+        async function instalarBonecoLento() {
+            if (isStandalone()) {
+                abrirModal('Já instalado', 'O Boneco Lento já está rodando como aplicativo.');
+                return;
+            }
+            if (!blDeferredPrompt) {
+                const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+                abrirModal(
+                    'Instalar Boneco Lento',
+                    isIos
+                        ? 'No Safari: toque em Compartilhar e depois em Adicionar à Tela de Início.'
+                        : 'No Chrome: toque nos 3 pontinhos (⋮) > Instalar app ou Adicionar à tela inicial.'
+                );
+                return;
+            }
+            blDeferredPrompt.prompt();
+            await blDeferredPrompt.userChoice;
+            blDeferredPrompt = null;
+        }
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+                    reg.update();
+                    reg.addEventListener('updatefound', () => {
+                        const nw = reg.installing;
+                        if (!nw) return;
+                        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) nw.postMessage({ type: 'SKIP_WAITING' }); });
+                    });
+                }).catch(() => {});
+                let refreshing = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { refreshing = true; window.location.reload(); } });
+            });
+        }
+
+        syncInstallButton();
+        window.addEventListener('resize', renderSwipe);
+        setupSwipe(); renderSwipe();
+    </script>
+</body>
+</html>
+```
